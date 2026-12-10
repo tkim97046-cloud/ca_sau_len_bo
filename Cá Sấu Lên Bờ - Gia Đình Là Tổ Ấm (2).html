@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cá Sấu Lên Bờ - Gia Đình Là Tổ Ấm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #e0f7fa 0%, #fffde7 48%, #ffe0b2 100%);
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes wiggleCroc {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      25% { transform: rotate(3deg) scale(1.04); }
+      50% { transform: rotate(-3deg) scale(1.02); }
+      75% { transform: rotate(2deg) scale(1.04); }
+    }
+
+    @keyframes hugPulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.12); }
+      70% { transform: scale(0.98); }
+      100% { transform: scale(1.05); }
+    }
+
+    @keyframes shieldPop {
+      0% { opacity: 0; transform: scale(0.4) translateY(10px); }
+      70% { opacity: 1; transform: scale(1.1) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes tileFlip {
+      0% { transform: rotateY(85deg) scale(0.85); opacity: 0.3; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .croc-wiggle {
+      animation: wiggleCroc 0.55s ease-in-out 2;
+    }
+
+    .family-hug {
+      animation: hugPulse 0.75s ease-out forwards;
+    }
+
+    .shield-pop {
+      animation: shieldPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-reveal {
+      animation: tileFlip 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .btn-game {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200">
+  <!-- Thanh tiêu đề & bộ đếm 5 phút -->
+  <header class="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+    <div class="flex items-center gap-2.5 sm:gap-3 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl shadow-sm border-2 border-amber-300">
+      <span class="text-2xl sm:text-3xl select-none" aria-hidden="true">🐊</span>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-xl font-black tracking-tight text-emerald-800">
+            CÁ SẤU LÊN BỜ
+          </h1>
+          <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-300">
+            Gia đình là tổ ấm • Đón Tết vui vầy 🧧
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 hidden sm:block">
+          Hoạt động khởi động 5 phút • Phím tắt: <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border text-[11px]">1</kbd> Đúng • <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border text-[11px]">2</kbd> Sai • <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border text-[11px]">G</kbd> Gợi ý • <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border text-[11px]">Enter</kbd> Tiếp
+        </p>
+      </div>
+    </div>
+
+    <!-- Bộ đếm thời gian 5:00 -->
+    <div class="flex items-center gap-2 bg-white/95 backdrop-blur px-3 py-2 rounded-2xl shadow-sm border-2 border-sky-300">
+      <div class="flex items-center gap-1.5">
+        <span class="text-lg select-none" aria-hidden="true">⏱️</span>
+        <span id="timerDisplay" class="font-mono text-lg sm:text-xl font-extrabold text-sky-700 tabular-nums">
+          05:00
+        </span>
+      </div>
+      <button
+        id="timerToggleBtn"
+        type="button"
+        onclick="toggleTimer()"
+        class="btn-game px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white shadow cursor-pointer"
+        title="Bắt đầu / Tạm dừng đồng hồ 5 phút"
+      >
+        Bắt đầu
+      </button>
+      <button
+        id="timerResetBtn"
+        type="button"
+        onclick="resetTimer()"
+        class="btn-game px-2 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer"
+        title="Đặt lại 05:00"
+      >
+        Đặt lại
+      </button>
+    </div>
+  </header>
+
+  <!-- Khung nội dung chính chia 2 khu vực rõ ràng -->
+  <main class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+    <!-- KHU VỰC 1 (BÊN TRÁI): CẦU THANG 4 BẬC, CÁ SẤU & GIA ĐÌNH -->
+    <section
+      aria-label="Cầu thang Cá sấu lên bờ và gia đình"
+      class="lg:col-span-6 bg-white/90 backdrop-blur rounded-3xl border-2 border-emerald-200 shadow-lg p-3 sm:p-5 flex flex-col justify-between relative overflow-hidden"
+    >
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">
+            Đường lên tổ ấm (4 bậc từ khóa)
+          </h2>
+        </div>
+        <span id="statusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+          Cá sấu đang ở chân cầu thang
+        </span>
+      </div>
+
+      <!-- Sân khấu SVG cầu thang 4 bậc + gia đình trên đỉnh + cá sấu di chuyển -->
+      <div class="relative w-full flex-1 min-h-[340px] sm:min-h-[410px] rounded-2xl bg-gradient-to-b from-sky-100 via-emerald-50 to-teal-100 border border-emerald-200 overflow-hidden flex items-center justify-center">
+        <svg
+          id="sceneSvg"
+          viewBox="0 0 560 440"
+          class="w-full h-full max-h-[450px] select-none"
+          role="img"
+          aria-label="Minh họa cầu thang 4 bậc, gia đình ở trên cùng và cá sấu leo bậc"
+        >
+          <defs>
+            <!-- Mặt trời ấm áp -->
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+              <stop offset="70%" stop-color="#facc15" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+            </radialGradient>
+            <!-- Màu bậc thang -->
+            <linearGradient id="stepGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+            <!-- Mặt nước bên dưới -->
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.9" />
+            </linearGradient>
+          </defs>
+
+          <!-- Nền trời & mây -->
+          <circle cx="82" cy="70" r="56" fill="url(#sunGlow)" />
+          <circle cx="82" cy="70" r="26" fill="#facc15" />
+
+          <g fill="#ffffff" opacity="0.85">
+            <ellipse cx="185" cy="64" rx="34" ry="14" />
+            <circle cx="172" cy="57" r="14" />
+            <circle cx="195" cy="56" r="16" />
+
+            <ellipse cx="470" cy="88" rx="30" ry="12" />
+            <circle cx="460" cy="82" r="12" />
+            <circle cx="480" cy="81" r="14" />
+          </g>
+
+          <!-- Vùng nước dưới chân cầu thang -->
+          <path d="M0 388 Q70 378 140 388 T280 388 T420 388 T560 388 L560 440 L0 440 Z" fill="url(#waterGrad)" />
+          <path d="M25 405 Q75 398 125 405" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8" />
+          <path d="M180 415 Q235 408 290 415" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7" />
+
+          <!-- Đỉnh nhà / Sân tổ ấm ở phía trên bên phải -->
+          <g id="homePlatform">
+            <!-- Sân thượng nhỏ nơi gia đình đứng -->
+            <rect x="330" y="138" width="195" height="18" rx="8" fill="#84cc16" stroke="#4d7c0f" stroke-width="2.5" />
+            <!-- Biểu tượng mái nhà nhỏ ấm cúng phía sau gia đình -->
+            <path d="M352 138 L352 94 L398 62 L444 94 L444 138 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
+            <path d="M342 98 L398 56 L454 98" stroke="#dc2626" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <rect x="387" y="104" width="22" height="34" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2" />
+            <!-- Trái tim trên mái nhà -->
+            <path
+              d="M485 68 C485 60 497 60 497 68 C497 60 509 60 509 68 C509 78 497 85 497 85 C497 85 485 78 485 68 Z"
+              fill="#fb7185"
+              stroke="#e11d48"
+              stroke-width="1.5"
+            />
+          </g>
+
+          <!-- GIA ĐÌNH TRÊN ĐỈNH CẦU THANG -->
+          <!-- Trạng thái 1: Đứng cạnh nhau thân thiện (mặc định) -->
+          <g id="familyNormal" class="animate-float">
+            <!-- Bố -->
+            <g transform="translate(432, 74)">
+              <circle cx="18" cy="14" r="12" fill="#fed7aa" stroke="#9a3412" stroke-width="2" />
+              <!-- Tóc bố -->
+              <path d="M7 11 Q18 1 29 11" fill="#334155" />
+              <!-- Mắt & nụ cười -->
+              <circle cx="14" cy="14" r="1.7" fill="#1e293b" />
+              <circle cx="22" cy="14" r="1.7" fill="#1e293b" />
+              <path d="M14 19 Q18 23 22 19" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none" />
+              <!-- Áo bố -->
+              <rect x="7" y="27" width="22" height="36" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2" />
+              <!-- Tay bố -->
+              <path d="M7 33 L-1 45" stroke="#fed7aa" stroke-width="5" stroke-linecap="round" />
+              <path d="M29 33 L37 45" stroke="#fed7aa" stroke-width="5" stroke-linecap="round" />
+            </g>
+
+            <!-- Mẹ -->
+            <g transform="translate(466, 78)">
+              <circle cx="16" cy="14" r="11" fill="#ffedd5" stroke="#9a3412" stroke-width="2" />
+              <!-- Tóc búi mẹ -->
+              <circle cx="16" cy="2" r="5.5" fill="#7c2d12" />
+              <path d="M6 12 Q16 2 26 12" fill="#7c2d12" />
+              <!-- Mắt & cười -->
+              <circle cx="12.5" cy="14" r="1.6" fill="#1e293b" />
+              <circle cx="19.5" cy="14" r="1.6" fill="#1e293b" />
+              <path d="M12.5 18.5 Q16 22.5 19.5 18.5" stroke="#be123c" stroke-width="2" stroke-linecap="round" fill="none" />
+              <!-- Váy / Áo mẹ -->
+              <path d="M6 26 L26 26 L30 59 L2 59 Z" fill="#f472b6" stroke="#be185d" stroke-width="2" stroke-linejoin="round" />
+              <!-- Tay mẹ -->
+              <path d="M6 32 L-2 43" stroke="#ffedd5" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M26 32 L34 43" stroke="#ffedd5" stroke-width="4.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Bé nhỏ -->
+            <g transform="translate(496, 94)">
+              <circle cx="13" cy="11" r="9.5" fill="#fed7aa" stroke="#9a3412" stroke-width="2" />
+              <circle cx="10" cy="11" r="1.4" fill="#1e293b" />
+              <circle cx="16" cy="11" r="1.4" fill="#1e293b" />
+              <path d="M10 15 Q13 18 16 15" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <rect x="4" y="21" width="18" height="22" rx="7" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+            </g>
+          </g>
+
+          <!-- Trạng thái 2: Gia đình ôm chặt nhau ấm áp khi cá sấu tiến lên -->
+          <g id="familyHug" class="hidden">
+            <!-- Vòng hào quang yêu thương bao quanh -->
+            <ellipse cx="468" cy="106" rx="52" ry="38" fill="#ffe4e6" opacity="0.7" />
+            <!-- Bố ôm sang trái & phải -->
+            <g transform="translate(442, 74)">
+              <circle cx="18" cy="14" r="12" fill="#fed7aa" stroke="#9a3412" stroke-width="2" />
+              <path d="M7 11 Q18 1 29 11" fill="#334155" />
+              <path d="M12 14 Q14.5 11.5 17 14" stroke="#1e293b" stroke-width="2" stroke-linecap="round" fill="none" />
+              <path d="M19 14 Q21.5 11.5 24 14" stroke="#1e293b" stroke-width="2" stroke-linecap="round" fill="none" />
+              <path d="M14 19 Q18 23 22 19" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none" />
+              <rect x="7" y="27" width="24" height="36" rx="9" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2" />
+              <!-- Cánh tay bố vòng ôm chặt -->
+              <path d="M9 36 Q26 42 44 38" stroke="#fed7aa" stroke-width="5.5" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- Mẹ áp sát ôm -->
+            <g transform="translate(458, 78)">
+              <circle cx="16" cy="14" r="11" fill="#ffedd5" stroke="#9a3412" stroke-width="2" />
+              <circle cx="16" cy="2" r="5.5" fill="#7c2d12" />
+              <path d="M6 12 Q16 2 26 12" fill="#7c2d12" />
+              <path d="M10.5 14 Q12.5 12 14.5 14" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M17.5 14 Q19.5 12 21.5 14" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <circle cx="10" cy="17" r="2.2" fill="#fda4af" opacity="0.8" />
+              <circle cx="22" cy="17" r="2.2" fill="#fda4af" opacity="0.8" />
+              <path d="M12.5 18.5 Q16 22.5 19.5 18.5" stroke="#be123c" stroke-width="2" stroke-linecap="round" fill="none" />
+              <path d="M5 26 L27 26 L30 59 L2 59 Z" fill="#f472b6" stroke="#be185d" stroke-width="2" stroke-linejoin="round" />
+              <!-- Tay mẹ ôm vòng qua bé -->
+              <path d="M24 35 Q36 41 44 37" stroke="#ffedd5" stroke-width="5" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- Bé nép sát ở giữa/trước -->
+            <g transform="translate(476, 94)">
+              <circle cx="13" cy="11" r="9.5" fill="#fed7aa" stroke="#9a3412" stroke-width="2" />
+              <path d="M8.5 11 Q10.5 9 12.5 11" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M14.5 11 Q16.5 9 18.5 11" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M10 15.5 Q13 18.5 16 15.5" stroke="#be123c" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <rect x="4" y="21" width="18" height="22" rx="7" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+            </g>
+
+            <!-- Trái tim nổi bật khi gia đình ôm nhau -->
+            <path
+              d="M456 44 C456 35 469 35 469 44 C469 35 482 35 482 44 C482 56 469 64 469 64 C469 64 456 56 456 44 Z"
+              fill="#f43f5e"
+              stroke="#be123c"
+              stroke-width="2"
+            />
+          </g>
+
+          <!-- CẦU THANG 4 BẬC (Bậc 1 ở dưới -> Bậc 4 ở trên gần đỉnh) -->
+          <!-- Tọa độ các bậc tính toán sẵn cho JS điều khiển cá sấu -->
+          <g id="stairsGroup">
+            <!-- Bậc 1 (dưới cùng) -->
+            <rect x="130" y="330" width="76" height="18" rx="6" fill="url(#stepGrad)" stroke="#b45309" stroke-width="2.5" />
+            <text x="168" y="343" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">BẬC 1</text>
+
+            <!-- Bậc 2 -->
+            <rect x="184" y="282" width="76" height="18" rx="6" fill="url(#stepGrad)" stroke="#b45309" stroke-width="2.5" />
+            <text x="222" y="295" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">BẬC 2</text>
+
+            <!-- Bậc 3 -->
+            <rect x="238" y="234" width="76" height="18" rx="6" fill="url(#stepGrad)" stroke="#b45309" stroke-width="2.5" />
+            <text x="276" y="247" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">BẬC 3</text>
+
+            <!-- Bậc 4 (sát đỉnh) -->
+            <rect x="292" y="186" width="76" height="18" rx="6" fill="url(#stepGrad)" stroke="#b45309" stroke-width="2.5" />
+            <text x="330" y="199" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">BẬC 4</text>
+          </g>
+
+          <!-- KHIÊN / HÀNG RÀO CHẮN AN TOÀN KHI TRẢ LỜI ĐÚNG -->
+          <g id="safetyShield" class="hidden">
+            <rect x="318" y="142" width="12" height="58" rx="5" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5" />
+            <path
+              d="M324 114 L344 121 L344 137 C344 147 334 153 324 156 C314 153 304 147 304 137 L304 121 Z"
+              fill="#38bdf8"
+              stroke="#0284c7"
+              stroke-width="2.5"
+            />
+            <path d="M316 135 L322 141 L333 129" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          </g>
+
+          <!-- CHÚ CÁ SẤU HOẠT HÌNH (ĐƯỢC DI CHUYỂN QUA TRANSFORM BẰNG JS) -->
+          <g id="crocodileActor" transform="translate(46, 316)">
+            <g id="crocInner">
+              <!-- Đuôi cá sấu có gai -->
+              <path d="M8 46 Q-12 42 -16 32 Q-4 34 10 38 Z" fill="#16a34a" stroke="#14532d" stroke-width="2" />
+              <!-- Thân cá sấu -->
+              <ellipse cx="38" cy="42" rx="30" ry="15" fill="#22c55e" stroke="#14532d" stroke-width="2.5" />
+              <!-- Bụng sáng màu -->
+              <ellipse cx="40" cy="48" rx="20" ry="7" fill="#bbf7d0" />
+              <!-- Gai lưng ngộ nghĩnh -->
+              <polygon points="24,28 29,20 34,28" fill="#15803d" />
+              <polygon points="36,27 41,19 46,27" fill="#15803d" />
+              <polygon points="48,28 53,21 58,29" fill="#15803d" />
+              <!-- Đầu cá sấu -->
+              <path d="M56 30 Q84 26 94 35 Q86 45 58 44 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5" />
+              <!-- Mắt lồi đáng yêu -->
+              <circle cx="64" cy="25" r="7.5" fill="#dcfce7" stroke="#14532d" stroke-width="2" />
+              <circle cx="66" cy="25" r="3.5" fill="#0f172a" />
+              <circle cx="67.5" cy="23.5" r="1.2" fill="#ffffff" />
+              <!-- Răng nhỏ xinh -->
+              <polygon points="75,38 78,43 81,38" fill="#ffffff" stroke="#14532d" stroke-width="1" />
+              <polygon points="83,38 86,43 89,38" fill="#ffffff" stroke="#14532d" stroke-width="1" />
+              <!-- Chân cá sấu -->
+              <rect x="24" y="52" width="10" height="10" rx="4" fill="#16a34a" stroke="#14532d" stroke-width="2" />
+              <rect x="48" y="52" width="10" height="10" rx="4" fill="#16a34a" stroke="#14532d" stroke-width="2" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Chỉ báo trực quan 4 bậc -->
+      <div class="mt-3 grid grid-cols-4 gap-2 text-center">
+        <div id="stepPill0" class="py-1.5 px-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm">
+          Chân cầu thang
+        </div>
+        <div id="stepPill1" class="py-1.5 px-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          Bậc 1
+        </div>
+        <div id="stepPill2" class="py-1.5 px-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          Bậc 2
+        </div>
+        <div id="stepPill3" class="py-1.5 px-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          Bậc 3
+        </div>
+      </div>
+    </section>
+
+    <!-- KHU VỰC 2 (BÊN PHẢI): CÂU HỎI GỢI Ý, Ô TỪ KHÓA & NÚT ĐIỀU KHIỂN GIÁO VIÊN -->
+    <section
+      aria-label="Câu hỏi gợi ý, ô chữ từ khóa và bảng điều khiển"
+      class="lg:col-span-6 bg-white/95 backdrop-blur rounded-3xl border-2 border-amber-200 shadow-lg p-4 sm:p-6 flex flex-col justify-between gap-4"
+    >
+      <!-- Thanh chọn nhanh 4 từ khóa -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2" id="questionTabs">
+          <!-- Được render bằng JS -->
+        </div>
+        <span id="letterCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+          ... chữ cái
+        </span>
+      </div>
+
+      <!-- Khung câu hỏi gợi ý phía trên -->
+      <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-1.5">
+          <span>💡 Câu hỏi gợi ý</span>
+          <span id="questionIndexLabel">Câu 1 / 4</span>
+        </div>
+        <p id="questionText" class="text-base sm:text-xl font-extrabold text-slate-800 leading-snug">
+          Đang tải câu hỏi...
+        </p>
+        <p id="hintNote" class="mt-2 text-xs sm:text-sm font-semibold text-emerald-700 min-h-[1.25rem]"></p>
+      </div>
+
+      <!-- Dãy ô trống tương ứng từng chữ cái của từ khóa -->
+      <div class="my-1">
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 text-center">
+          Ô chữ từ khóa (hỗ trợ cả tiếng Việt có dấu)
+        </div>
+        <div
+          id="wordTilesContainer"
+          class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 min-h-[64px] py-2"
+        >
+          <!-- Ô chữ cái được tạo tự động theo độ dài từ khóa -->
+        </div>
+      </div>
+
+      <!-- Thông báo phản hồi nhanh (không dùng alert/confirm) -->
+      <div
+        id="feedbackBanner"
+        class="rounded-2xl px-4 py-3 text-sm font-bold text-center border-2 bg-slate-50 border-slate-200 text-slate-700 transition-all"
+      >
+        Mời học sinh suy nghĩ và đoán từ khóa!
+      </div>
+
+      <!-- Các nút điều khiển nhanh cho giáo viên -->
+      <div class="space-y-2.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="btnCorrect"
+            type="button"
+            onclick="handleCorrect()"
+            class="btn-game py-3 px-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm sm:text-base"
+          >
+            <span>✅</span>
+            <span>Đúng (Chặn cá sấu)</span>
+          </button>
+
+          <button
+            id="btnWrong"
+            type="button"
+            onclick="handleWrong()"
+            class="btn-game py-3 px-4 rounded-2xl font-extrabold text-white bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm sm:text-base"
+          >
+            <span>❌</span>
+            <span>Sai (Cá sấu lên bậc)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="btnHint"
+            type="button"
+            onclick="revealHintLetter()"
+            class="btn-game py-2.5 px-4 rounded-2xl font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 flex items-center justify-center gap-2 cursor-pointer text-sm"
+          >
+            <span>🔍</span>
+            <span>Gợi ý chữ cái</span>
+          </button>
+
+          <button
+            id="btnNext"
+            type="button"
+            onclick="nextOrRestart()"
+            class="btn-game py-2.5 px-4 rounded-2xl font-bold text-sky-900 bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 flex items-center justify-center gap-2 cursor-pointer text-sm"
+          >
+            <span id="btnNextIcon">➡️</span>
+            <span id="btnNextLabel">Từ khóa tiếp theo</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Dữ liệu 4 từ khóa gắn với trải nghiệm đón Tết của gia đình
+    const KEYWORDS_DATA = [
+      {
+        word: "BÁNH CHƯNG",
+        question: "Món bánh truyền thống vuông vức ngày Tết mà cả nhà thường quây quần cùng gói và luộc bên bếp lửa?",
+        shortTip: "Gợi ý: Món bánh xanh vuông vức làm từ gạo nếp, đậu xanh, thịt mỡ và lá dong."
+      },
+      {
+        word: "CHÚC TẾT",
+        question: "Lời nói đẹp đẽ, may mắn mà con cháu gửi tới ông bà, cha mẹ vào đầu năm mới?",
+        shortTip: "Gợi ý: Lời cầu chúc sức khỏe, bình an đầu xuân."
+      },
+      {
+        word: "LÌ XÌ",
+        question: "Món quà nhỏ đựng trong phong bao đỏ rực rỡ mang theo lời chúc bình an, học giỏi đầu xuân?",
+        shortTip: "Gợi ý: Phong bao may mắn màu đỏ ngày đầu năm."
+      },
+      {
+        word: "SUM VẦY",
+        question: "Khoảnh khắc cả gia đình đông đủ bên mâm cơm tất niên và đón giao thừa ấm áp?",
+        shortTip: "Gợi ý: Đoàn tụ, quây quần đầy đủ các thành viên."
+      }
+    ];
+
+    // Tọa độ tương ứng của cá sấu trên màn hình SVG (560x440)
+    // Index 0: Chân cầu thang | Index 1..4: Bậc 1 -> Bậc 4
+    const CROC_POSITIONS = [
+      { x: 46, y: 316, label: "Cá sấu đang ở chân cầu thang" },
+      { x: 118, y: 268, label: "Cá sấu đã leo lên Bậc 1!" },
+      { x: 172, y: 220, label: "Cá sấu đã leo lên Bậc 2!" },
+      { x: 226, y: 172, label: "Cá sấu đã leo lên Bậc 3!" },
+      { x: 280, y: 124, label: "Cá sấu đã tới Bậc 4 sát đỉnh!" }
+    ];
+
+    // Trạng thái trò chơi
+    let currentIdx = 0;
+    let crocStep = 0; // 0 đến 4
+    let revealedIndices = new Set(); // Chỉ số ký tự (bỏ qua khoảng trắng) đã mở
+    let solvedQuestions = new Set();
+    let timerSeconds = 300; // 5 phút
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // Khởi tạo giao diện ban đầu
+    function initGame() {
+      renderTabs();
+      loadQuestion(0);
+      updateCrocPosition(false);
+      updateTimerDisplay();
+    }
+
+    // Vẽ các nút chọn nhanh câu 1 - 4
+    function renderTabs() {
+      const tabsContainer = document.getElementById("questionTabs");
+      tabsContainer.innerHTML = "";
+
+      KEYWORDS_DATA.forEach((item, idx) => {
+        const isActive = idx === currentIdx;
+        const isSolved = solvedQuestions.has(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectQuestion(idx);
+        btn.className = `btn-game px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer border-2 transition-all ${
+          isActive
+            ? "bg-amber-500 text-white border-amber-600 shadow"
+            : isSolved
+            ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+            : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+        }`;
+        btn.textContent = `Từ ${idx + 1}${isSolved ? " ✓" : ""}`;
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    // Chuyển sang câu hỏi cụ thể
+    function selectQuestion(idx) {
+      currentIdx = idx;
+      loadQuestion(idx);
+      renderTabs();
+    }
+
+    // Nạp câu hỏi và dãy ô chữ cái
+    function loadQuestion(idx) {
+      const data = KEYWORDS_DATA[idx];
+      revealedIndices = new Set();
+
+      // Nếu câu này đã giải xong trước đó thì mở toàn bộ chữ cái
+      if (solvedQuestions.has(idx)) {
+        for (let i = 0; i < data.word.length; i++) {
+          if (data.word[i] !== " ") revealedIndices.add(i);
+        }
+      }
+
+      document.getElementById("questionIndexLabel").textContent = `Từ khóa ${idx + 1} / ${KEYWORDS_DATA.length}`;
+      document.getElementById("questionText").textContent = data.question;
+      document.getElementById("hintNote").textContent = "";
+
+      const letterOnlyCount = data.word.replace(/\s+/g, "").length;
+      document.getElementById("letterCountBadge").textContent = `${letterOnlyCount} chữ cái`;
+
+      // Ẩn khiên chắn của lượt trước khi chuyển câu mới
+      document.getElementById("safetyShield").classList.add("hidden");
+
+      renderWordTiles();
+      updateNextButtonText();
+      setFeedback(
+        solvedQuestions.has(idx)
+          ? `Từ khóa "${data.word}" đã được mở! Bạn có thể sang từ tiếp theo.`
+          : "Hãy lắng nghe câu hỏi gợi ý và đoán từ khóa nhé!",
+        solvedQuestions.has(idx) ? "success" : "neutral"
+      );
+    }
+
+    // Vẽ các ô chữ cái tương ứng độ dài từ khóa
+    function renderWordTiles() {
+      const container = document.getElementById("wordTilesContainer");
+      container.innerHTML = "";
+      const word = KEYWORDS_DATA[currentIdx].word;
+
+      for (let i = 0; i < word.length; i++) {
+        const ch = word[i];
+        if (ch === " ") {
+          // Khoảng cách giữa hai tiếng (ví dụ YÊU  THƯƠNG)
+          const spacer = document.createElement("div");
+          spacer.className = "w-3 sm:w-5 h-10";
+          container.appendChild(spacer);
+          continue;
+        }
+
+        const isRevealed = revealedIndices.has(i);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.title = "Nhấn để mở/ẩn riêng chữ cái này";
+        tile.onclick = () => toggleSingleTile(i);
+        tile.className = `w-9 h-11 sm:w-11 sm:h-13 rounded-xl font-black text-lg sm:text-2xl flex items-center justify-center border-2 select-none transition-colors cursor-pointer ${
+          isRevealed
+            ? "bg-amber-300 text-amber-950 border-amber-500 shadow letter-reveal"
+            : "bg-sky-50 text-transparent border-sky-300 hover:bg-sky-100 shadow-inner"
+        }`;
+        tile.textContent = isRevealed ? ch : "•";
+        container.appendChild(tile);
+      }
+    }
+
+    // Cho phép giáo viên bấm mở/đóng từng ô chữ cái thủ công nếu muốn
+    function toggleSingleTile(index) {
+      if (revealedIndices.has(index)) {
+        revealedIndices.delete(index);
+      } else {
+        revealedIndices.add(index);
+      }
+      renderWordTiles();
+      checkIfAllLettersRevealed();
+    }
+
+    // Gợi ý mở ngẫu nhiên 1 chữ cái chưa mở
+    function revealHintLetter() {
+      const word = KEYWORDS_DATA[currentIdx].word;
+      const hiddenIndices = [];
+
+      for (let i = 0; i < word.length; i++) {
+        if (word[i] !== " " && !revealedIndices.has(i)) {
+          hiddenIndices.push(i);
+        }
+      }
+
+      if (hiddenIndices.length === 0) {
+        setFeedback("Tất cả chữ cái của từ khóa này đã được mở rồi!", "info");
+        return;
+      }
+
+      const pick = hiddenIndices[Math.floor(Math.random() * hiddenIndices.length)];
+      revealedIndices.add(pick);
+      document.getElementById("hintNote").textContent = KEYWORDS_DATA[currentIdx].shortTip;
+      renderWordTiles();
+      setFeedback(`Đã mở gợi ý chữ cái "${word[pick]}"!`, "info");
+      checkIfAllLettersRevealed();
+    }
+
+    // Kiểm tra nếu đã mở hết mọi chữ cái thì đánh dấu hoàn thành từ khóa
+    function checkIfAllLettersRevealed() {
+      const word = KEYWORDS_DATA[currentIdx].word;
+      for (let i = 0; i < word.length; i++) {
+        if (word[i] !== " " && !revealedIndices.has(i)) {
+          return;
+        }
+      }
+      solvedQuestions.add(currentIdx);
+      renderTabs();
+    }
+
+    // Xử lý khi học sinh TRẢ LỜI ĐÚNG
+    function handleCorrect() {
+      const word = KEYWORDS_DATA[currentIdx].word;
+      for (let i = 0; i < word.length; i++) {
+        if (word[i] !== " ") revealedIndices.add(i);
+      }
+      solvedQuestions.add(currentIdx);
+      renderWordTiles();
+      renderTabs();
+
+      // Hiện khiên chắn an toàn, cá sấu đứng yên tại vị trí hiện tại
+      const shield = document.getElementById("safetyShield");
+      shield.classList.remove("hidden");
+      shield.classList.remove("shield-pop");
+      void shield.offsetWidth;
+      shield.classList.add("shield-pop");
+
+      updateCrocPosition(false);
+      setFeedback(
+        `Chính xác! Từ khóa là "${word}". Khiên chắn đã bật — cá sấu đứng yên không thể tiến lên!`,
+        "success"
+      );
+    }
+
+    // Xử lý khi học sinh TRẢ LỜI SAI
+    function handleWrong() {
+      document.getElementById("safetyShield").classList.add("hidden");
+
+      if (crocStep < CROC_POSITIONS.length - 1) {
+        crocStep += 1;
+      }
+
+      updateCrocPosition(true);
+
+      if (crocStep >= CROC_POSITIONS.length - 1) {
+        setFeedback(
+          "Cá sấu đã lên tới Bậc 4 sát đỉnh! Gia đình đang ôm chặt nhau — cả lớp cùng cố gắng ở từ tiếp theo nhé!",
+          "danger"
+        );
+      } else {
+        setFeedback(
+          `Chưa chính xác! Cá sấu tiến lên Bậc ${crocStep} và gia đình ôm chặt nhau để giữ ấm, đoàn kết!`,
+          "danger"
+        );
+      }
+    }
+
+    // Cập nhật vị trí cá sấu và trạng thái gia đình trên cầu thang
+    function updateCrocPosition(isWrongMove) {
+      const crocGroup = document.getElementById("crocodileActor");
+      const crocInner = document.getElementById("crocInner");
+      const pos = CROC_POSITIONS[crocStep];
+
+      crocGroup.style.transition = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
+      crocGroup.setAttribute("transform", `translate(${pos.x}, ${pos.y})`);
+
+      if (isWrongMove) {
+        crocInner.classList.remove("croc-wiggle");
+        void crocInner.offsetWidth;
+        crocInner.classList.add("croc-wiggle");
+      }
+
+      // Khi cá sấu đã di chuyển lên ít nhất 1 bậc (crocStep > 0), gia đình chuyển sang ôm chặt nhau
+      const familyNormal = document.getElementById("familyNormal");
+      const familyHug = document.getElementById("familyHug");
+
+      if (crocStep > 0) {
+        familyNormal.classList.add("hidden");
+        familyHug.classList.remove("hidden");
+        familyHug.classList.remove("family-hug");
+        void familyHug.offsetWidth;
+        familyHug.classList.add("family-hug");
+      } else {
+        familyHug.classList.add("hidden");
+        familyNormal.classList.remove("hidden");
+      }
+
+      document.getElementById("statusBadge").textContent = pos.label;
+
+      // Cập nhật các thẻ chỉ báo bậc bên dưới
+      for (let i = 0; i < 4; i++) {
+        const pill = document.getElementById(`stepPill${i}`);
+        const isCurrent = crocStep === i;
+        pill.className = `py-1.5 px-2 rounded-xl text-xs font-extrabold transition-all ${
+          isCurrent
+            ? i === 0
+              ? "bg-emerald-600 text-white shadow"
+              : "bg-rose-600 text-white shadow"
+            : "bg-slate-100 text-slate-600 border border-slate-200"
+        }`;
+      }
+    }
+
+    // Chuyển từ khóa tiếp theo hoặc chơi lại toàn bộ khi đã hết 4 từ
+    function nextOrRestart() {
+      if (currentIdx < KEYWORDS_DATA.length - 1) {
+        currentIdx += 1;
+        loadQuestion(currentIdx);
+        renderTabs();
+      } else {
+        restartWholeGame();
+      }
+    }
+
+    // Đặt lại toàn bộ trò chơi từ đầu
+    function restartWholeGame() {
+      currentIdx = 0;
+      crocStep = 0;
+      solvedQuestions = new Set();
+      updateCrocPosition(false);
+      loadQuestion(0);
+      renderTabs();
+      setFeedback("Đã bắt đầu lại trò chơi từ đầu! Chúc cả lớp khởi động thật vui!", "info");
+    }
+
+    function updateNextButtonText() {
+      const iconEl = document.getElementById("btnNextIcon");
+      const labelEl = document.getElementById("btnNextLabel");
+      if (currentIdx < KEYWORDS_DATA.length - 1) {
+        iconEl.textContent = "➡️";
+        labelEl.textContent = "Từ khóa tiếp theo";
+      } else {
+        iconEl.textContent = "🔄";
+        labelEl.textContent = "Chơi lại từ đầu";
+      }
+    }
+
+    // Hiển thị thông báo trạng thái thân thiện
+    function setFeedback(message, type) {
+      const banner = document.getElementById("feedbackBanner");
+      const styles = {
+        neutral: "bg-slate-50 border-slate-200 text-slate-700",
+        success: "bg-emerald-50 border-emerald-300 text-emerald-900",
+        danger: "bg-rose-50 border-rose-300 text-rose-900",
+        info: "bg-sky-50 border-sky-300 text-sky-900"
+      };
+      banner.className = `rounded-2xl px-4 py-3 text-sm font-bold text-center border-2 transition-all ${styles[type] || styles.neutral}`;
+      banner.textContent = message;
+    }
+
+    // Bộ đếm thời gian 5 phút cho giáo viên
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.textContent = "Tiếp tục";
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 300;
+        isTimerRunning = true;
+        btn.textContent = "Tạm dừng";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds -= 1;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            btn.textContent = "Bắt đầu";
+            setFeedback("Đã hết mốc 5 phút khởi động! Cô/thầy có thể chốt và dẫn vào bài mới nhé.", "info");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      timerSeconds = 300;
+      document.getElementById("timerToggleBtn").textContent = "Bắt đầu";
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const secs = String(timerSeconds % 60).padStart(2, "0");
+      const display = document.getElementById("timerDisplay");
+      display.textContent = `${mins}:${secs}`;
+
+      if (timerSeconds <= 60) {
+        display.className = "font-mono text-lg sm:text-xl font-extrabold text-rose-600 tabular-nums animate-pulse";
+      } else {
+        display.className = "font-mono text-lg sm:text-xl font-extrabold text-sky-700 tabular-nums";
+      }
+    }
+
+    // Hỗ trợ phím tắt cho giáo viên thao tác nhanh khi đang trình chiếu
+    document.addEventListener("keydown", (event) => {
+      const tag = event.target.tagName.toLowerCase();
+      if (tag === "input" || tag === "textarea") return;
+
+      if (event.key === "1") {
+        handleCorrect();
+      } else if (event.key === "2") {
+        handleWrong();
+      } else if (event.key === "g" || event.key === "G") {
+        revealHintLetter();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        nextOrRestart();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", initGame);
+  </script>
+</body>
+</html>
